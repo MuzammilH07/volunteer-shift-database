@@ -1,0 +1,32 @@
+test_id,requirement,script,initial_state,expected_result,expected_error,actual_result,status
+POS01,R1,tests/positive.sql,"Shift 4 empty, capacity 3; volunteer 9 has no signup",1 row inserted; remaining places 2,NONE,1 row inserted; confirmed; remaining 2,PASS
+POS02,"R2, R6",tests/positive.sql,Shift 1 full; volunteer 9 has no signup on it,1 row inserted with status waitlisted,NONE,1 row inserted; waitlisted,PASS
+POS03,R3,tests/positive.sql,"Shift 2 full; waitlist Emma 10:00, Chloe 10:30, Farid 10:30","Emma is skipped (no Food Safety). Chloe is confirmed, ahead of Farid on the 10:30 tie, because her signup_id is lower",NONE,Volunteer 6 withdrawn; volunteer 2 (Chloe) confirmed; volunteers 4 and 5 waitlisted,PASS
+POS04,R4,tests/positive.sql,"Shift 5 needs First Aid; waitlist Henry and Ivy, neither trained",Nobody is eligible; 0 rows change; Henry and Ivy stay waitlisted,NONE,0 rows changed; volunteers 7 and 8 waitlisted,PASS
+POS05,R7,tests/positive.sql,Volunteer 3 confirmed on shift 3,"Accepted; status attended, hours 3.00",NONE,"Attended, 3.00",PASS
+POS06,R7,tests/positive.sql,Volunteer 4 confirmed on shift 3,"Accepted; status attended, hours 0.01",NONE,"Attended, 0.01",PASS
+POS07,R7,tests/positive.sql,Volunteer 5 confirmed on shift 3,"Accepted; status attended, hours 24.00",NONE,"Attended, 24.00",PASS
+POS08,R6,tests/positive.sql,Volunteer 1 confirmed on shift 1,1 row changed; status withdrawn,NONE,1 row changed; withdrawn,PASS
+POS09,R6,tests/positive.sql,Volunteer 9 waitlisted on shift 1 (row created by POS02),1 row deleted; no signup left for volunteer 9 on shift 1,NONE,1 row deleted; 0 signups left,PASS
+POS10,"R6, R7",tests/positive.sql,Volunteer 1 confirmed on shift 3 with NULL hours,"1 row changed; status no_show, hours NULL",NONE,"1 row changed; no_show, NULL",PASS
+TXC01,"R1, R3, R6",tests/transaction_commit.sql,"Shift 1: volunteers 1 and 2 confirmed, 5 waitlisted, 3 withdrawn","After COMMIT: volunteer 1 withdrawn, volunteer 5 confirmed, volunteer 2 confirmed, volunteer 3 withdrawn; shift 1 full; 21 signups",NONE,"After COMMIT: volunteer 1 withdrawn, volunteer 5 confirmed; 21 signups",PASS
+TXR01,R6,tests/transaction_rollback.sql,Shift 2: volunteers 1 and 6 confirmed,The withdrawal is undone: volunteer 6 is confirmed again; 21 signups,1062,Error 1062; after ROLLBACK volunteer 6 confirmed; 21 signups,PASS
+N01,R1,tests/negative/N01.sql,Shift 1 full; volunteer 5 waitlisted on it,Refused by the SQL check; 0 rows change,NONE,0 rows affected; volunteer 5 still waitlisted,PASS
+N02,R2,tests/negative/N02.sql,Volunteer 1 already signed up for shift 2,Error 1062,1062,Error 1062; 21 signups,PASS
+N03,R4,tests/negative/N03.sql,Shift 5 needs First Aid; volunteer 7 waitlisted without it,Refused by the SQL check; 0 rows change,NONE,0 rows affected; volunteer 7 still waitlisted,PASS
+N04,R5,tests/negative/N04.sql,Seed data,Error 3819,3819,Error 3819; 6 shifts,PASS
+N05,R6,tests/negative/N05.sql,Volunteer 3 withdrawn on shift 1,0 rows changed; status still withdrawn,NONE,0 rows affected; status still withdrawn; 21 signups,PASS
+N06,R7,tests/negative/N06.sql,Volunteer 4 no_show on shift 6,Error 3819,3819,"Error 3819; no_show, hours NULL",PASS
+N07,R8,tests/negative/N07.sql,Seed data,Error 1452,1452,Error 1452; 6 shifts,PASS
+N08,R9,tests/negative/N08.sql,Seed data,Error 3819,3819,Error 3819; 6 shifts,PASS
+N09,R7,tests/negative/N09.sql,Volunteer 1 attended on shift 6 with 3.00 hours,Error 3819,3819,"Error 3819; still attended, 3.00",PASS
+N10,R7,tests/negative/N10.sql,Volunteer 1 attended on shift 6 with 3.00 hours,Error 3819,3819,"Error 3819; still attended, 3.00",PASS
+N11,R7,tests/negative/N11.sql,"Volunteer 1 confirmed on shift 3, hours NULL",Error 3819,3819,"Error 3819; still confirmed, NULL",PASS
+N12,R7,tests/negative/N12.sql,Volunteer 1 attended on shift 6 with 3.00 hours,Error 3819,3819,"Error 3819; still attended, 3.00",PASS
+N13,R6,tests/negative/N13.sql,Volunteer 9 and shift 4 exist; volunteer 9 has no signup,Error 3819,3819,Error 3819; 21 signups,PASS
+N14,Volunteer email,tests/negative/N14.sql,Volunteer 1 already uses ben.wong@example.com,Error 1062,1062,Error 1062; 9 volunteers,PASS
+N15,Referential integrity,tests/negative/N15.sql,Volunteer 1 has 4 signups and 1 training record,Error 1451,1451,Error 1451; 9 volunteers; volunteer 1 still has 4 signups,PASS
+N16,Volunteer name,tests/negative/N16.sql,"Seed data, strict mode",Error 1048,1048,Error 1048; 9 volunteers,PASS
+N17,R2,tests/negative/N17.sql,Volunteer 3 withdrawn on shift 1,Error 1062,1062,Error 1062; still withdrawn; 21 signups,PASS
+N18,R7,tests/negative/N18.sql,Volunteer 4 waitlisted on shift 2,"Refused by the SQL check; 0 rows change; still waitlisted, hours NULL",NONE,"0 rows affected; waitlisted, NULL",PASS
+N19,R8,tests/negative/N19.sql,Seed data,Error 1452,1452,Error 1452; 3 programmes,PASS

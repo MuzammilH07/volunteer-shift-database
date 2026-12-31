@@ -1,0 +1,9 @@
+query_id,script,business_question,techniques,result_file
+Q01,queries/Q01.sql,MQ2: Which programmes have more than 2 waitlisted volunteers?,join3plus;group_by;having,evidence/query_results/Q01.csv
+Q02,queries/Q02.sql,MQ4: Which shifts have a waitlist in which nobody holds the required training?,join3plus;group_by;correlated;exists,evidence/query_results/Q02.csv
+Q03,queries/Q03.sql,MQ1: What share of each programme's shift places was filled by confirmed or attended volunteers?,join;group_by;view,evidence/query_results/Q03.csv
+Q04,queries/Q04.sql,F4: In what order would the eligible waitlisted volunteers of each shift be promoted?,join;subquery;correlated;view,evidence/query_results/Q04.csv
+Q05,queries/Q05.sql,Which shifts have more places left than the average shift?,join;subquery;view,evidence/query_results/Q05.csv
+Q06,queries/Q06.sql,MQ3: Which volunteers signed up for at least one shift but never attended one?,correlated;exists,evidence/query_results/Q06.csv
+Q07,queries/Q07.sql,"How many signups does every volunteer have, with missing phone numbers shown?",join;group_by;null_handling,evidence/query_results/Q07.csv
+Q08,queries/Q08.sql,How many places remain in each shift after confirmed or attended volunteers?,join;group_by;other_nontrivial,evidence/query_results/Q08.csv
